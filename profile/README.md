@@ -4,12 +4,13 @@
 
 Aero is a set of tools for running and observing applications on infrastructure you choose. It is growing from a working local control plane into separate components for the rest of the operations stack.
 
-The first pair is:
+Working today, on one machine:
 
 - **[Shell](https://github.com/aero-devops/shell)** starts and supervises a process, reports its output, and stops it when asked.
 - **[Core](https://github.com/aero-devops/core)** gives those operations a local HTTP API and a browser dashboard for named services.
+- **[Metrics](https://github.com/aero-devops/metrics)** measures the machine and the services Core runs, keeps a short history, and raises an alert when a reading stays past a threshold.
 
-Together, they can run a service on one machine and show what it is doing. The [repository map](https://github.com/aero-devops/.github/blob/main/REPOSITORIES.md) records the next components under consideration.
+Together, they can run a service on one machine, show what it is doing, and say when it needs attention. The [repository map](https://github.com/aero-devops/.github/blob/main/REPOSITORIES.md) records the next components under consideration.
 
 Every Aero image is a plate computed from a model of moving air: tone, not lines, with each part of Aero drawn by what it does. See the [design system](https://github.com/aero-devops/.github/blob/main/DESIGN_SYSTEM.md).
 

@@ -7,7 +7,7 @@
 | Purpose | Give developers tools for operating applications on infrastructure they control, with room to use outside providers where useful. |
 | Audience | Developers who run applications and services |
 | Why the repos belong together | Each component covers part of the same application operations workflow; the management app composes them. |
-| First repositories | shell and core |
+| First repositories | shell and core; then metrics |
 | First working result | Start, stop, inspect, and view recent output from a named service on one local host |
 | Maintainer | The creator, initially |
 | Visibility | Public by default; individual future repos may be private |

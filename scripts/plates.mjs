@@ -150,22 +150,47 @@ export function shell(W, H, { k = 4, flown = 0.9, wave = 1, text = 'Shell', x0r 
   return { values, letters };
 }
 
-// ---------------------------------------------------------------- Wind
-// Marks traced along the real flow off an unseen obstacle. In four tones
-// the calm far field drops to graphite and only disturbed air reaches chalk,
-// so the picture gains depth: a quiet plane behind a lively one.
-export function wind(W, H, { calmTone = 1 } = {}) {
-  const ghost = { w: 10, h: Math.round(H * 0.22), x: Math.round(W * 0.2), y: Math.round(H * 0.39) };
-  ghost.bits = new Uint8Array(ghost.w * ghost.h).fill(1);
-  const f = flowField({ W, H, bodies: [ghost], street: { strength: 3.4, decay: 7, growth: 0.04 } });
+// ---------------------------------------------------------------- Metrics
+// Plate 4, Wind. Open air leaves the name, and every gust in it was
+// measured. `load` is a series Metrics recorded, newest first, where 1 is
+// one fully busy core. The newest reading sits by the name and older ones
+// are carried downstream. Wherever the load was high the air sheds a vortex
+// as strong as the reading; where the service idled nothing is shed and the
+// air stays calm. Marks are traced along that flow: calm air sits in
+// graphite and only the strongest moments reach chalk.
+export function metrics(W, H, { load, k = 3, xr = 0.08, calmTone = 0.38, strength = 3.2 } = {}) {
+  const word = textBitmap(display, 'Metrics', k);
+  const body = { ...word, x: Math.round(W * xr), y: Math.round(H / 2 - word.h / 2) };
+  const tail = body.x + body.w; const centre = body.y + body.h / 2;
+  const end = W * 0.9; const h = body.h * 0.9; const spacing = h * 0.4;
+  const at = (x) => load[Math.min(load.length - 1, Math.max(0, Math.round(((x - tail) / (end - tail)) * (load.length - 1))))];
+  const vortices = [];
+  for (let n = 0; tail + spacing * (n + 0.6) < end; n++) {
+    const x = tail + spacing * (n + 0.6);
+    let gust = 0; let samples = 0;
+    for (let s = x - spacing / 2; s <= x + spacing / 2; s += 0.5) { gust += Math.min(1, at(s)); samples++; }
+    gust /= samples;
+    const upper = n % 2 === 0;
+    const spread = h * 0.5 + (x - tail) * 0.12;
+    vortices.push({ x, y: centre + (upper ? -1 : 1) * Math.min(spread, H * 0.3) * 0.45, g: (upper ? -1 : 1) * strength * gust, rc: h * 0.24 + (x - tail) * 0.02 });
+  }
+  // The name is the source, not an obstacle: air leaves it, so it is not
+  // solved as a body. The stream starts as tall as the name and widens as
+  // it travels, so nothing begins at a hard edge or meets the frame.
+  const f = flowField({ W, H, bodies: [], street: { vortices, iterations: 1 } });
   const values = new Float32Array(W * H);
-  windMarks(f, values, { spacing: 4, length: 11, seed: 7, calm: calmTone < 1 ? 0.55 : 0.82 });
+  windMarks(f, values, { spacing: 4, length: 11, seed: 7, calm: 0.55 });
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
     const disturbed = Math.min(1, Math.abs(f.speed[i] - 1) * 4 + Math.abs(f.v[i]) * 3);
-    values[i] *= (calmTone + (1 - calmTone) * disturbed) * frame(x, y, W, H, 16);
+    const half = h * 0.55 + Math.max(0, x - tail) * 0.16;
+    const across = (y - centre) / half;
+    const stream = Math.exp(-(across ** 4)) * smooth(tail + 1, tail + 8, x);
+    values[i] *= (calmTone + (1 - calmTone) * disturbed) * stream * (1 - smooth(W * 0.8, W * 0.96, x)) * frame(x, y, W, H, 16);
   }
-  return { values };
+  const letters = new Uint8Array(W * H); stampInto(letters, W, H, body);
+  clearAround(values, letters, W, H, 2, 4);
+  return { values, letters };
 }
 
 // ---------------------------------------------------------------- mark

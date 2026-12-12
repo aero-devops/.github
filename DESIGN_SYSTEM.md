@@ -17,11 +17,13 @@ Each plate is justified by what its subject does. A new part of Aero gets a new 
 | 1 **Pressure** | Aero | The name is held in moving air. Brightness is air speed: bright where the air rushes over and under the name, dark where it stalls in front and behind, rings of fast air around each vortex's still eye. The wake dies out before the frame. | four |
 | 2 **Release** | Core | Core is where services are released from. Each service is a jet leaving the name, spreading and thinning as it travels. Jets that climb toward the edge thin out before they reach it. | two |
 | 3 **Break-up** | Shell | The incoming charge *is* the word. The S is whole; each later letter has lost more pixels to the stream; the pieces gather into one wave, the process's output. | two |
-| 4 **Wind** | Open air | Short marks traced along the real flow, only where the air is disturbed. It has no name in it yet; it stands for what Aero hasn't built. Calm air sits in graphite, disturbed air rises to chalk. | four |
+| 4 **Wind** | Metrics | Open air leaves the name, and every gust in it was measured. The plate is drawn from a real recording of load (`scripts/load.json`): wherever the load was high the air sheds vortices as strong as the reading, wherever it idled nothing is shed. Short marks are traced along that flow. Calm air sits in graphite; only the strongest moments reach chalk. | four |
 
 **The mark** is the lowercase a in Pixelify Sans and nothing else, chalk on ink, at every size from the avatar to the favicon. The plates carry the air; the mark only names.
 
-**The dashboard** uses Plate 2's logic live. Each running service is a jet with puffs travelling down it. A stopping service's jet comes loose from its source and drifts off. A stopped service is still air, and a failed one leaves a short puff that scatters.
+**The dashboards** use their plate's logic live. In Core's, each running service is a Plate 2 jet with puffs travelling down it. A stopping service's jet comes loose from its source and drifts off. A stopped service is still air, and a failed one leaves a short puff that scatters.
+
+In Metrics', each measurement is a band of Plate 4 wind. A reading enters on the left and drifts right as it ages, so the band reads as recent history and its oldest air dissipates before the edge. Load sheds gusts; calm air stays graphite; ash is the most a reading can reach until it passes an alert threshold, and only then does it reach chalk. Where there is no reading the air is still ink. Chalk therefore always means the same thing: past a threshold.
 
 ## Rules
 
@@ -62,12 +64,13 @@ A plate's caption sits below the picture, outside the air. It gives the plate nu
 | `assets/avatar.png` | 512² | the a | GitHub organization avatar |
 | `assets/favicon.png` | 64² | whole a | Site and dashboard favicon |
 | `assets/org-banner.png` | 1600×600 | 1 Pressure | Profile README |
-| `assets/website-social.png` | 1280×640 | 4 Wind | Website link card |
+| `assets/website-social.png` | 1280×640 | 1 Pressure | Website link card |
 | `../core/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 2 Release | Core README and GitHub social preview |
 | `../shell/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 3 Break-up | Shell README and GitHub social preview |
+| `../metrics/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 4 Wind | Metrics README and GitHub social preview |
 | `../site/assets/plate-*.png`, `social.png`, `favicon.png` | various | 1–4 | Website |
 
-Exports are PNGs with two or four colours, a few KB each. Show them with `image-rendering: pixelated`. The dashboard screenshot (`core/docs/dashboard.png`) is taken from the running demo.
+Exports are PNGs with two or four colours, a few KB each. Show them with `image-rendering: pixelated`. The dashboard screenshots (`core/docs/dashboard.png`, `metrics/docs/dashboard.png`) are taken from the running demos.
 
 `studies/prints/` keeps the review sheets that chose this direction.
 

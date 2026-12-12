@@ -96,7 +96,8 @@ export function distance(mask, W, H) {
 // ---------------------------------------------------------------- flow
 
 /**
- * Potential flow around bodies plus a von Karman street behind each one.
+ * Potential flow around bodies plus a von Karman street behind each one, or
+ * the vortices a plate passes itself in street.vortices ({ x, y, g, rc }).
  * Returns the stream function and the air speed in every cell (free stream
  * speed is 1).
  */
@@ -117,7 +118,7 @@ export function flowField({ W, H, bodies, street = {} }) {
   bodyPsi[255] = H - 1; bodyPsi[254] = 0;
   const psi = solve(W, H, solid, bodyPsi, street.iterations ?? 1400);
 
-  const vortices = [];
+  const vortices = street.vortices ? [...street.vortices] : [];
   for (const body of bodies) {
     if (!street.strength) break;
     const tail = body.x + body.w; const centre = body.y + body.h / 2;

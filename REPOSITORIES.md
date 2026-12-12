@@ -6,7 +6,7 @@
 | core | Manage named local services from a browser and HTTP API | Start the demo, read output, stop it | First release |
 | hosts | Register and inspect remote machines | Remote agent handshake and host status | Proposed |
 | deploy | Build and release an application | Reproducible deployment with rollback | Proposed |
-| metrics | Observe CPU, memory, disk, and application health | Time series and alerts for one host | Proposed |
+| metrics | Observe CPU, memory and disk for one host and the services Core runs | Time series and threshold alerts for one host; standalone demo | First release |
 | network | Route traffic, domains, and TLS | One public service with safe certificate renewal | Proposed |
 | storage | Manage volumes, backups, and restores | Verified backup and restore | Proposed |
 | secrets | Deliver scoped runtime secrets | Rotation and audit trail | Proposed |
