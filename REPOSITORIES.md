@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | shell | Run and supervise a process without shell interpolation | Timeout, output, stop, and exit behavior are tested | First release |
 | core | Manage named local services from a browser and HTTP API | Start the demo, read output, stop it | First release |
-| hosts | Register and inspect remote machines | Remote agent handshake and host status | Proposed |
+| hosts | Register remote machines with a hub and see which still check in | Agent handshake with single-use join tokens, heartbeats, and online, late and lost status; standalone demo | First release |
 | deploy | Build and release an application | Reproducible deployment with rollback | Proposed |
 | metrics | Observe CPU, memory and disk for one host and the services Core runs | Time series and threshold alerts for one host; standalone demo | First release |
 | network | Route traffic, domains, and TLS | One public service with safe certificate renewal | Proposed |
