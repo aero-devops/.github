@@ -18,12 +18,15 @@ Each plate is justified by what its subject does. A new part of Aero gets a new 
 | 2 **Release** | Core | Core is where services are released from. Each service is a jet leaving the name, spreading and thinning as it travels. Jets that climb toward the edge thin out before they reach it. | two |
 | 3 **Break-up** | Shell | The incoming charge *is* the word. The S is whole; each later letter has lost more pixels to the stream; the pieces gather into one wave, the process's output. | two |
 | 4 **Wind** | Metrics | Open air leaves the name, and every gust in it was measured. The plate is drawn from a real recording of load (`scripts/load.json`): wherever the load was high the air sheds vortices as strong as the reading, wherever it idled nothing is shed. Short marks are traced along that flow. Calm air sits in graphite; only the strongest moments reach chalk. | four |
+| 8 **Rings** | Jobs | The name is a nozzle, and each attempt it makes is a ring of smoke fired downstream: two cores rolled round a still eye, joined by a thin cap. The gaps between rings are the schedule. The newest ring is still forming at the nozzle, fed by a jet. One ring has broken up into puffs, a failed attempt, and the smaller ring close behind it is its retry. Rings grow and thin as they travel and are gone before the frame. | four |
 
 **The mark** is the lowercase a in Pixelify Sans and nothing else, chalk on ink, at every size from the avatar to the favicon. The plates carry the air; the mark only names.
 
 **The dashboards** use their plate's logic live. In Core's, each running service is a Plate 2 jet with puffs travelling down it. A stopping service's jet comes loose from its source and drifts off. A stopped service is still air, and a failed one leaves a short puff that scatters.
 
 In Metrics', each measurement is a band of Plate 4 wind. A reading enters on the left and drifts right as it ages, so the band reads as recent history and its oldest air dissipates before the edge. Load sheds gusts; calm air stays graphite; ash is the most a reading can reach until it passes an alert threshold, and only then does it reach chalk. Where there is no reading the air is still ink. Chalk therefore always means the same thing: past a threshold.
+
+In Jobs', each job is a band of Plate 8. Every attempt is a ring fired from the left edge, sized by how long it ran. While it runs the ring is still forming at the nozzle, fed by a jet, and it alone reaches chalk. When it ends it drifts right as it ages: a ring that succeeded keeps its shape in ash, a failed one breaks up into puffs, and a cancelled one collapses into a thin graphite smear and is gone first. While a retry waits, pressure builds at the nozzle. So chalk in Jobs always means work happening now.
 
 ## Rules
 
@@ -68,9 +71,10 @@ A plate's caption sits below the picture, outside the air. It gives the plate nu
 | `../core/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 2 Release | Core README and GitHub social preview |
 | `../shell/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 3 Break-up | Shell README and GitHub social preview |
 | `../metrics/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 4 Wind | Metrics README and GitHub social preview |
-| `../site/assets/plate-*.png`, `social.png`, `favicon.png` | various | 1–4 | Website |
+| `../jobs/docs/banner.png`, `social-preview.png` | 1600×600, 1280×640 | 8 Rings | Jobs README and GitHub social preview |
+| `../site/assets/plate-*.png`, `social.png`, `favicon.png` | various | 1–4, 8 | Website |
 
-Exports are PNGs with two or four colours, a few KB each. Show them with `image-rendering: pixelated`. The dashboard screenshots (`core/docs/dashboard.png`, `metrics/docs/dashboard.png`) are taken from the running demos.
+Exports are PNGs with two or four colours, a few KB each. Show them with `image-rendering: pixelated`. The dashboard screenshots (`core/docs/dashboard.png`, `metrics/docs/dashboard.png`, `jobs/docs/dashboard.png`) are taken from the running demos.
 
 `studies/prints/` keeps the review sheets that chose this direction.
 

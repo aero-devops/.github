@@ -10,7 +10,7 @@
 | network | Route traffic, domains, and TLS | One public service with safe certificate renewal | Proposed |
 | storage | Manage volumes, backups, and restores | Verified backup and restore | Proposed |
 | secrets | Deliver scoped runtime secrets | Rotation and audit trail | Proposed |
-| jobs | Schedule and inspect background work | Retry and cancellation | Proposed |
+| jobs | Schedule and inspect background work | Retry, timeout and cancellation are tested; standalone demo | First release |
 | providers | Use outside infrastructure when selected | One provider adapter alongside self-hosted operation | Proposed |
 
 Components are split when they have a stable contract and a useful independent demo. Avoid creating empty repositories to make the map look complete. A future component can stay inside core until its contract is clear.

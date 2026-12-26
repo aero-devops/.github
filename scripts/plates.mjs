@@ -210,3 +210,79 @@ export function markSmall(W, H, { k = 4 } = {}) {
   stampInto(letters, W, H, { ...word, x: Math.round(W / 2 - word.w / 2), y: Math.round(H / 2 - word.h / 2) });
   return { values: new Float32Array(W * H), letters };
 }
+
+// ---------------------------------------------------------------- Jobs
+// Plate 8, Rings. The name is a nozzle and every attempt it makes is a ring
+// of smoke fired downstream, one per scheduled run, so the gaps between
+// rings are the schedule. Each ring is seen from the side: two cores of
+// smoke rolled round a still eye, joined by a thin cap, trailing a stem. The
+// newest ring is still forming at the nozzle, fed by a jet: the only chalk.
+// Older rings have grown and thinned as they travelled, and the oldest is
+// gone before the frame. One ring broke up into puffs: that attempt failed,
+// and the ring right behind it, fired after a short backoff, is its retry.
+export function jobs(W, H, { k = 4, xr = 0.08 } = {}) {
+  const word = textBitmap(display, 'Jobs', k);
+  const body = { ...word, x: Math.round(W * xr), y: Math.round(H / 2 - word.h / 2) };
+  const tail = body.x + body.w; const mid = body.y + body.h / 2;
+  const values = new Float32Array(W * H);
+  const put = (i, v) => { if (v > values[i]) values[i] = v; };
+  const blob = (cx, cy, s, tone) => {
+    for (let y = Math.max(0, Math.floor(cy - s * 3)); y <= Math.min(H - 1, cy + s * 3); y++) {
+      for (let x = Math.max(0, Math.floor(cx - s * 3)); x <= Math.min(W - 1, cx + s * 3); x++) {
+        put(y * W + x, tone * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * s * s)));
+      }
+    }
+  };
+  const r0 = body.h * 0.5;
+  const ring = (x, r, tone) => {
+    const core = r * 0.36;
+    for (let y = 0; y < H; y++) for (let cx = Math.max(0, Math.floor(x - r * 3.4)); cx < Math.min(W, x + r * 1.6); cx++) {
+      let v = 0;
+      for (const side of [-1, 1]) {
+        const d = Math.hypot(cx - x, y - (mid + side * r)) / core;
+        v = Math.max(v, Math.exp(-((d - 0.75) ** 2) / 0.18), Math.exp(-d * d) * 0.55);
+      }
+      const ex = (cx - x) / (r * 0.85); const ey = (y - mid) / r;
+      const cap = cx > x ? Math.exp(-(((Math.hypot(ex, ey) - 1) * r) ** 2) / (core * core * 0.5)) * 0.45 : 0;
+      const inside = Math.exp(-((ex * ex + ey * ey) ** 2)) * 0.32;
+      const stem = cx < x ? Math.exp(-(((y - mid) / (core * 0.5)) ** 2)) * Math.exp(-(x - cx) / (r * 1.3)) * 0.5 : 0;
+      put(y * W + cx, tone * Math.max(v, cap, inside, stem));
+    }
+  };
+  // Downstream distance d (0 at the nozzle) to ring size and tone.
+  const span = W * 0.86 - tail;
+  const grown = (d) => r0 * (1 + 0.7 * d / span);
+  const tone = (d) => 0.7 * (1 - 0.45 * smooth(0, span, d)) * (1 - smooth(span * 0.78, span * 1.1, d));
+  const gap = span / 4.5;
+  // the newest ring, forming at the nozzle and fed by a jet
+  const fresh = tail + 6 + r0 * 0.9;
+  for (let y = 0; y < H; y++) for (let x = tail + 3; x < fresh; x++) {
+    const dy = (y - mid) / (1 + (x - tail) * 0.04);
+    put(y * W + x, Math.exp(-dy * dy) * 0.8);
+  }
+  ring(fresh, r0, 1);
+  for (let n = 1; n <= 4; n++) {
+    const d = gap * n; const x = fresh + d;
+    if (n === 2) {
+      // the failed attempt: its cores have come apart into puffs that drift
+      // outward and back, thinning as they go
+      const r = grown(d);
+      for (let p = 0; p < 44; p++) {
+        const side = p % 2 ? 1 : -1;
+        const a = hash(p + 401) * Math.PI * 2; const reach = r * (0.25 + 0.75 * hash(p + 977));
+        const px = x - r * 0.25 + Math.cos(a) * reach * 1.2;
+        const py = mid + side * r * 1.15 + Math.sin(a) * reach * 0.8;
+        blob(px, py, r * (0.06 + 0.07 * hash(p + 33)), (0.5 + 0.35 * hash(p + 59)) * (1 - 0.5 * reach / r) * tone(d) / 0.7);
+      }
+      // and its retry, fired after a short backoff, follows close behind
+      const dr = d - gap * 0.5;
+      ring(fresh + dr, grown(dr) * 0.8, tone(dr));
+      continue;
+    }
+    ring(x, grown(d), tone(d));
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) values[y * W + x] *= frame(x, y, W, H, 12);
+  const letters = new Uint8Array(W * H); stampInto(letters, W, H, body);
+  clearAround(values, letters, W, H, 2, 4);
+  return { values, letters };
+}
