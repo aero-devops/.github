@@ -9,6 +9,7 @@ Working today, on one machine:
 - **[Shell](https://github.com/aero-devops/shell)** starts and supervises a process, reports its output, and stops it when asked.
 - **[Core](https://github.com/aero-devops/core)** gives those operations a local HTTP API and a browser dashboard for named services.
 - **[Metrics](https://github.com/aero-devops/metrics)** measures the machine and the services Core runs, keeps a short history, and raises an alert when a reading stays past a threshold.
+- **[Jobs](https://github.com/aero-devops/jobs)** runs commands on a schedule or on request, retries the ones that fail, and cancels them when asked.
 
 Together, they can run a service on one machine, show what it is doing, and say when it needs attention. The [repository map](https://github.com/aero-devops/.github/blob/main/REPOSITORIES.md) records the next components under consideration.
 
