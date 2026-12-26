@@ -6,7 +6,7 @@ import { create as createFont } from 'fontkitten';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { INKS, core, markSmall, metrics, shell, study07, toRaw } from './plates.mjs';
+import { INKS, core, hosts, markSmall, metrics, shell, study07, toRaw } from './plates.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = process.env.AERO_ROOT ? resolve(process.env.AERO_ROOT) : resolve(root, '..');
@@ -61,6 +61,7 @@ const ORG = 'Tools for running and observing applications on machines you choose
 const CORE = 'Core starts, stops and watches named services from one local dashboard.';
 const SHELL = 'Shell runs one process, keeps its output, and stops it on request.';
 const METRICS = 'Metrics measures one host and its services, and alerts past a threshold.';
+const HOSTS = 'Hosts registers remote machines and shows which still check in.';
 // Plate 4 is drawn from load that Metrics really measured: 72 one-second
 // readings of its demo service, as a fraction of one busy core.
 const LOAD = JSON.parse(await readFile(resolve(root, 'scripts/load.json'), 'utf8')).values.map((v) => v / 100);
@@ -81,6 +82,10 @@ await render({ width: 1280, height: 640, cell: 4, inks: 'two', plate: (W, H) => 
 await render({ width: 1600, height: 600, cell: 4, inks: 'four', plate: wind, caption: { name: 'Plate 4   Wind', line: METRICS }, destination: 'metrics/docs/banner.png' });
 await render({ width: 1280, height: 640, cell: 4, inks: 'four', plate: wind, caption: { name: 'Plate 4   Wind', line: METRICS }, destination: 'metrics/docs/social-preview.png' });
 
+// Plate 5, Thermals: Hosts.
+await render({ width: 1600, height: 600, cell: 4, inks: 'two', plate: (W, H) => hosts(W, H), caption: { name: 'Plate 5   Thermals', line: HOSTS }, destination: 'hosts/docs/banner.png' });
+await render({ width: 1280, height: 640, cell: 4, inks: 'two', plate: (W, H) => hosts(W, H), caption: { name: 'Plate 5   Thermals', line: HOSTS }, destination: 'hosts/docs/social-preview.png' });
+
 // The mark is the lowercase a and nothing else: the avatar, and the favicon
 // drawn on its own coarser grid.
 await render({ width: 512, height: 512, cell: 4, inks: 'two', plate: (W, H) => markSmall(W, H, { k: 12 }), destination: 'organization-foundry/assets/avatar.png' });
@@ -92,6 +97,7 @@ await render({ width: 720, height: 720, cell: 4, inks: 'four', plate: (W, H) => 
 await render({ width: 1600, height: 480, cell: 4, inks: 'two', plate: (W, H) => core(W, H), destination: 'site/assets/plate-2.png' });
 await render({ width: 1600, height: 480, cell: 4, inks: 'two', plate: (W, H) => shell(W, H), destination: 'site/assets/plate-3.png' });
 await render({ width: 1600, height: 480, cell: 4, inks: 'four', plate: wind, destination: 'site/assets/plate-4.png' });
-for (const [from, to] of [['organization-foundry/assets/website-social.png', 'site/assets/social.png'], ['organization-foundry/assets/favicon.png', 'site/assets/favicon.png'], ['organization-foundry/assets/favicon.png', 'core/public/favicon.png'], ['organization-foundry/assets/favicon.png', 'metrics/public/favicon.png']]) {
+await render({ width: 1600, height: 480, cell: 4, inks: 'two', plate: (W, H) => hosts(W, H), destination: 'site/assets/plate-5.png' });
+for (const [from, to] of [['organization-foundry/assets/website-social.png', 'site/assets/social.png'], ['organization-foundry/assets/favicon.png', 'site/assets/favicon.png'], ['organization-foundry/assets/favicon.png', 'core/public/favicon.png'], ['organization-foundry/assets/favicon.png', 'metrics/public/favicon.png'], ['organization-foundry/assets/favicon.png', 'hosts/public/favicon.png']]) {
   await save(await readFile(resolve(workspace, from)), to);
 }

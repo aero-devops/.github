@@ -193,6 +193,68 @@ export function metrics(W, H, { load, k = 3, xr = 0.08, calmTone = 0.38, strengt
   return { values, letters };
 }
 
+// ---------------------------------------------------------------- Hosts
+// Plate 5, Thermals. A running machine is warm, and its warmth rises. Each
+// host is a source of its own on the ground downwind of the name; the wind
+// bends its plume over to the right as it rises, spreads and cools, so
+// every plume levels off and thins out before the frame. Brightness is
+// warmth. One machine has gone quiet: nothing rises from its source, and
+// the last of its plume has lifted off and drifts away. One has only just
+// joined, and its plume is still short.
+export function thermalPuff(d, { rise, reach, seed = 0, growth = 0.045, base = 0.7, cooling = 20 }) {
+  const along = Math.max(0, d);
+  const lift = rise * (1 - Math.exp(-Math.pow(along / reach, 0.85)));
+  const sway = Math.sin(along * 0.06 + seed) * 0.07 * Math.pow(along, 0.6);
+  const spread = base + growth * along;
+  const warmth = Math.pow(base / spread, 0.75) * Math.exp(-along / (reach * cooling));
+  return { lift: lift + sway, spread, warmth };
+}
+
+export function hosts(W, H, { k = 3, xr = 0.08, strength = 2.6 } = {}) {
+  const word = textBitmap(display, 'Hosts', k);
+  const body = { ...word, x: Math.round(W * xr), y: Math.round(H / 2 - word.h / 2) };
+  const ground = Math.round(H * 0.78);
+  const end = W * 0.95;
+  const reach = W * 0.085;
+  // The machines stand downwind of the name, each apart from the others.
+  // Each source: where it stands along the open ground, how strongly it
+  // rises, and which stretch of its plume still exists (cells downwind).
+  const tail = body.x + body.w; const span = W * 0.9 - tail;
+  const sources = [
+    { at: 0.06, rise: 0.52, from: 0, to: Infinity },
+    { at: 0.25, rise: 0.37, from: 0, to: Infinity },
+    { at: 0.44, rise: 0.25, from: span * 0.22, to: Infinity }, // gone quiet
+    { at: 0.63, rise: 0.14, from: 0, to: span * 0.13 }, // just joined
+  ];
+  const field = new Float32Array(W * H);
+  sources.forEach((source, n) => {
+    const x0 = tail + span * source.at;
+    const shape = { rise: H * source.rise, reach, seed: n * 2.3, growth: 0.03, base: 1.3, cooling: 3.2 };
+    for (let d = source.from; d < Math.min(source.to, end - x0); d += 0.5) {
+      const { lift, spread, warmth } = thermalPuff(d, shape);
+      const cx = x0 + d; const cy = ground - lift;
+      const sx = spread * 1.25; const sy = spread;
+      // a detached or young plume has soft ends, not cut ones
+      const ends = smooth(source.from, source.from + 10, d) * (source.to === Infinity ? 1 : 1 - smooth(source.to - 8, source.to, d));
+      const amount = strength * warmth * ends * 0.5 / (2.5 * sx);
+      for (let y = Math.max(0, Math.floor(cy - sy * 3)); y <= Math.min(H - 1, Math.ceil(cy + sy * 3)); y++) {
+        for (let x = Math.max(0, Math.floor(cx - sx * 3)); x <= Math.min(W - 1, Math.ceil(cx + sx * 3)); x++) {
+          const dx = (x - cx) / sx; const dy = (y - cy) / sy;
+          field[y * W + x] += amount * Math.exp(-(dx * dx + dy * dy) / 2);
+        }
+      }
+    }
+  });
+  const values = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    values[i] = (1 - Math.exp(-field[i] * 1.8)) * (1 - smooth(W * 0.72, W * 0.96, x)) * frame(x, y, W, H, 12);
+  }
+  const letters = new Uint8Array(W * H); stampInto(letters, W, H, body);
+  clearAround(values, letters, W, H, 2, 4);
+  return { values, letters };
+}
+
 // ---------------------------------------------------------------- mark
 // The mark is Plate 3 in one letter: the lowercase a is whole on its left,
 // losing pixels on its right, and what it loses gathers into a short wave.
